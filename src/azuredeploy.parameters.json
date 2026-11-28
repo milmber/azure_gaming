@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "adminUsername": {
+      "value": "ChangeMeAdmin"
+    },
+    "adminPassword": {
+      "value": "ComplexPassword123!"
+    },
+    "vmSize": {
+      "value": "Standard_NV6ads_A10_v5"
+    },
+    "osDiskType": {
+      "value": "Premium_LRS"
+    }
+  }
+}

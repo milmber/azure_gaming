@@ -194,13 +194,28 @@ if [[ -z $admin_username ]]; then
   admin_username=vm-admin
 fi
 
-IFS= read -r -s -p 'Administrator password: ' admin_password
+IFS= read -r -s -p 'Administrator password (leave blank to generate one): ' admin_password
 printf '\n'
-IFS= read -r -s -p 'Confirm password: ' password_confirmation
-printf '\n'
-if [[ -z $admin_password || $admin_password != "$password_confirmation" ]]; then
-  printf 'Error: passwords must be non-empty and match.\n' >&2
-  exit 1
+if [[ -z $admin_password ]]; then
+  admin_password=$(python3 -c '
+import secrets
+import string
+
+groups = (string.ascii_lowercase, string.ascii_uppercase, string.digits, "!@#$%^&*()-_=+[]{}:,.?")
+password = [secrets.choice(group) for group in groups]
+alphabet = "".join(groups)
+password.extend(secrets.choice(alphabet) for _ in range(20))
+secrets.SystemRandom().shuffle(password)
+print("".join(password))
+')
+  printf 'Generated a secure administrator password.\n'
+else
+  IFS= read -r -s -p 'Confirm password: ' password_confirmation
+  printf '\n'
+  if [[ $admin_password != "$password_confirmation" ]]; then
+    printf 'Error: passwords must match.\n' >&2
+    exit 1
+  fi
 fi
 unset password_confirmation
 
@@ -222,7 +237,6 @@ json.dump({
     "vmSize": {"value": vm_size},
 }, sys.stdout)
 ' > "$parameters_file"
-unset admin_password
 
 printf 'Creating resource group %s in %s...\n' "$resource_group" "$location"
 az group create \
@@ -256,6 +270,6 @@ public_ip=$(az network public-ip show \
   --output tsv)
 
 printf '\nDeployment complete.\n'
-printf 'VM: %s\nPublic IP: %s\n' "$vm_name" "$public_ip"
+printf 'VM: %s\nPublic IP: %s\nUsername: %s\nPassword: %s\n' "$vm_name" "$public_ip" "$admin_username" "$admin_password"
 printf 'Allowed source: %s\n' "$source_prefix"
-printf 'Connect with Remote Desktop using the administrator credentials you entered.\n'
+printf 'Connect with Remote Desktop using the credentials above.\n'

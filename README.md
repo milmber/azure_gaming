@@ -33,13 +33,14 @@ in your chosen region.
    to use `Standard_NV6ads_A10_v5`). Availability and quota still depend on your
    subscription. The resource group is created as `rg-gaming-<region>`.
    The script prompts for a Windows administrator username (press Enter to use
-   `vm-admin`) and password (the password is not echoed), deploys the VM, and
-   prints its public IP address and generated VM resource name. Resource names
-   use the `gaming-vm-<resource-type>-<unique-suffix>` format (for example,
+   `vm-admin`) and password. Leave the password blank to have the script
+   generate a secure one; a manually entered password must be confirmed. After
+   deployment, the script prints the VM's public IP, username, and password for
+   Remote Desktop access, along with the generated VM resource name. Keep the
+   printed password secure. Resource names use the
+   `gaming-vm-<resource-type>-<unique-suffix>` format (for example,
    `gaming-vm-iface-<suffix>` and `gaming-vm-disk-<suffix>`); the VM itself uses
    `gaming-vm-<unique-suffix>`. Names are stable within this resource group.
-   The script uses the entered credentials rather than the example values in
-   `src/azuredeploy.parameters.json`.
 
 ## Connect and play
 
@@ -63,17 +64,17 @@ When finished, deallocate the VM to stop compute charges while retaining its
 disks and configuration:
 
 ```bash
-az vm deallocate --resource-group "<resource group created by deploy.sh>" --name "<VM name printed by deploy.sh>"
+az vm deallocate --resource-group "<resource group created by deploy_vm.sh>" --name "<VM name printed by deploy_vm.sh>"
 ```
 
 Start it again when needed:
 
 ```bash
-az vm start --resource-group "<resource group created by deploy.sh>" --name "<VM name printed by deploy.sh>"
+az vm start --resource-group "<resource group created by deploy_vm.sh>" --name "<VM name printed by deploy_vm.sh>"
 ```
 
 To remove the VM and all resources created for it, delete the resource group:
 
 ```bash
-az group delete --name "<resource group created by deploy.sh>" --yes --no-wait
+az group delete --name "<resource group created by deploy_vm.sh>" --yes --no-wait
 ```

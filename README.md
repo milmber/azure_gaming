@@ -21,8 +21,8 @@ in your chosen region.
 2. From the repository directory, run the deployment script:
 
    ```bash
-   chmod +x deploy.sh
-   ./deploy.sh
+   chmod +x deploy_vm.sh
+   ./deploy_vm.sh
    ```
 
    The script detects your public IPv4 address and offers it as the default
